@@ -10,12 +10,6 @@
   let index = 0;
   const pools = new Map();
   const category = $("#category");
-  for (const item of CATEGORIES) {
-    const option = document.createElement("option");
-    option.value = item.id;
-    option.textContent = item.name;
-    category.append(option);
-  }
 
   function refresh() {
     $("#count").textContent = players.childElementCount;

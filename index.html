@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111122">
   <title>Impostor — gra w skojarzenia</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="words.js"></script>
-  <script defer src="game.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="words.js?v=2"></script>
+  <script defer src="game.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -48,7 +48,15 @@
       </template>
       <button id="add"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Dodaj gracza</button>
       <label for="category">Kategoria haseł</label>
-      <select id="category"></select>
+      <select id="category">
+        <option value="przedmioty">Przedmioty</option>
+        <option value="podroze">Podróże i transport</option>
+        <option value="zwierzeta">Zwierzęta</option>
+        <option value="jedzenie">Jedzenie</option>
+        <option value="natura">Natura i pogoda</option>
+        <option value="kultura">Kultura i zabawa</option>
+        <option value="miejsca-zawody">Miejsca i zawody</option>
+      </select>
       <div id="error" role="alert"></div>
       <button class="primary" id="start">Rozpocznij grę <svg class="icon"><use href="#arrow"/></svg></button>
     </section>
