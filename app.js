@@ -10,6 +10,33 @@
   let index = 0;
   const pools = new Map();
   const category = $("#category");
+  const categories = $("#categories");
+
+  function chooseCategory(item) {
+    category.value = item.id;
+    category.querySelector("use").setAttribute("href", `#${item.id}`);
+    category.querySelector("b").textContent = item.name;
+    for (const button of $("#choices").children) {
+      button.setAttribute("aria-pressed", button.value === item.id);
+    }
+  }
+
+  for (const item of CATEGORIES) {
+    const button = $("#choice").content.firstElementChild.cloneNode(true);
+    button.value = item.id;
+    button.querySelector("use").setAttribute("href", `#${item.id}`);
+    button.querySelector("span").textContent = item.name;
+    button.onclick = () => {
+      chooseCategory(item);
+      categories.close();
+    };
+    $("#choices").append(button);
+  }
+  chooseCategory(CATEGORIES[0]);
+  category.onclick = () => {
+    categories.showModal();
+    $("#choices [aria-pressed=true]").focus();
+  };
 
   function refresh() {
     $("#count").textContent = players.childElementCount;
@@ -136,7 +163,7 @@
   window.onpagehide = hideSecret;
   $("#help").onclick = () => {
     hideSecret();
-    $("dialog").showModal();
+    $("#rules").closest("dialog").showModal();
   };
   document.querySelectorAll(".reset").forEach(button => button.onclick = () => {
     hideSecret();

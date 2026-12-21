@@ -59,10 +59,32 @@ input{min-width:0;flex:1;margin:0 6px 0 13px;font-size:18px;font-weight:800;heig
 #add,.primary{width:100%;border-radius:15px}
 #add{margin-top:12px;border:2px dashed #514e6e;color:#ccc8e2;height:53px;font-size:17px}
 #add:hover{background:#b397ff0e;border-color:#ac95f3}
-#setup label{display:block;margin:20px 0 8px;font-size:17px}
-#category{width:100%;min-height:53px;padding:0 14px;border:1px solid #ffffff24;border-radius:15px;background:#2c2b45;color:#faf8ff;font:800 17px Nunito,sans-serif;cursor:pointer}
-#category option{background:#2c2b45;color:#faf8ff}
-#category:focus-visible{outline:3px solid #af9bff;outline-offset:3px}
+.sticker{
+  width:36px;height:36px;flex:none;stroke:#19152d;stroke-width:2.4;stroke-linejoin:round;
+  stroke-linecap:round;filter:drop-shadow(0 2px #151128);transition:transform .18s;
+}
+#category,#choices button{
+  justify-content:flex-start;gap:12px;text-align:left;border:1px solid transparent;
+  background:#2c2b45;border-radius:15px;padding:9px 13px;
+}
+#category,#choices [aria-pressed=true]{
+  background:linear-gradient(110deg,#493875,#332c55);border-color:#9f80ed;
+}
+#category{width:100%;margin-top:19px;font-size:18px}
+#category small{display:block;font-size:13px;color:#dacaff}
+#category .sticker{width:44px;height:44px;transform:rotate(-8deg)}
+#category .icon,#choices .icon{margin-left:auto;color:#d4beff;flex:none}
+#categories{padding:20px}
+#categories form{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#categories h2{margin:0;font-size:24px}
+#categories form button{width:44px;height:44px;border-radius:50%;background:#ffffff0b;flex:none}
+#choices{display:grid;gap:8px}
+#choices [aria-pressed=false] .icon{visibility:hidden}
+#choices .icon{background:#cbb3ff;color:#241e3a;border-radius:50%;stroke-width:3;padding:2px}
+@media(hover:hover){
+  #category:hover,#choices button:hover{border-color:#d0baff;background-color:#393553}
+  #category:hover .sticker,#choices button:hover .sticker{transform:rotate(7deg) scale(1.09)}
+}
 #error:not(:empty){color:#ff9993;margin-top:12px}
 .primary{
   margin-top:26px;height:62px;background:var(--accent);box-shadow:0 5px #b93e50;
