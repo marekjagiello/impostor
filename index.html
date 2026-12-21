@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111122">
+  <title>Impostor — gra w skojarzenia</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="words.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="avatar" viewBox="0 0 40 40">
+      <path fill="currentColor" d="M3 32V19a17 17 0 0 1 34 0v13q0 8-7 4l-4-3-4 4q-2 2-4 0l-4-4-4 3q-7 4-7-4"/>
+      <path fill="#fff" opacity=".32" d="M7 16Q8 9 15 7Q18 7 16 10Q11 12 10 17Q7 19 7 16"/>
+      <g fill="#19182b"><ellipse cx="15" cy="20" rx="2.7" ry="4.3"/><ellipse cx="26" cy="20" rx="2.7" ry="4.3"/></g>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 56 40" width="46" aria-hidden="true">
+        <path fill="#ff655e" d="M1 12Q3 2 15 5L28 8 42 5Q56 2 55 17Q52 39 34 30L28 26 21 31Q0 41 1 12"/>
+        <path fill="#151426" d="M9 14l14 4q-9 12-14-4m38 0-14 4q9 12 14-4"/>
+      </svg>Impostor
+    </div>
+    <button id="help"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1.3-2 2.4m0 3.4v.1"/></svg>Jak grać?</button>
+  </header>
+  <main>
+    <div class="hero">
+      <img src="crew.svg" alt="" width="540" height="290">
+      <h1>IMPOSTOR</h1>
+      <p>Jedno hasło. <strong>Jeden impostor.</strong></p>
+    </div>
+    <section class="panel" id="setup">
+      <h2>Gracze <span id="count"></span></h2>
+      <div id="players"></div>
+      <template id="row">
+        <div class="row">
+          <svg width="36" height="36" aria-hidden="true"><use href="#avatar"/></svg>
+          <input maxlength="20" autocomplete="off" spellcheck="false" placeholder="Wpisz imię">
+          <button class="edit" title="Zmień imię"><svg class="icon" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7q1-1 0-2l-2-2q-1-1-2 0L5 15Z"/></svg></button>
+          <button class="remove" title="Usuń gracza"><svg class="icon"><use href="#close"/></svg></button>
+        </div>
+      </template>
+      <button id="add"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Dodaj gracza</button>
+      <div id="error" role="alert"></div>
+      <button class="primary" id="start">Rozpocznij grę <svg class="icon"><use href="#arrow"/></svg></button>
+    </section>
+    <section class="panel center" id="deal" hidden>
+      <div id="progress"></div>
+      <h2 id="name" tabindex="-1"></h2>
+      <button id="card" aria-expanded="false">
+        <span id="secret" aria-live="polite"></span>
+        <span class="cover">
+          <svg class="icon lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3m-5 5v2"/></svg>
+          <b>Odkryj kartę</b>Przesuń w górę lub dotknij
+          <svg class="icon" viewBox="0 0 24 24"><path d="m6 12 6-6 6 6M6 18l6-6 6 6"/></svg>
+        </span>
+      </button>
+      <button id="next" class="primary" disabled>Dalej</button>
+      <button class="secondary reset">Wróć do graczy</button>
+    </section>
+    <section class="panel center" id="end" hidden>
+      <h2 tabindex="-1">Czas na skojarzenia!</h2>
+      <p>Odłóżcie telefon. Po kolei podawajcie po jednym skojarzeniu z hasłem.</p>
+      <p>Wytypujcie impostora, a potem dajcie mu szansę odgadnąć hasło.</p>
+      <button class="primary" id="again">Nowa runda <svg class="icon"><use href="#arrow"/></svg></button>
+      <button class="secondary reset">Zmień graczy</button>
+    </section>
+  </main>
+  <dialog aria-labelledby="rules">
+    <h2 id="rules">Jak grać?</h2>
+    <ol>
+      <li>Wpiszcie imiona co najmniej trzech osób. Przekazujcie urządzenie zgodnie z imieniem na ekranie.</li>
+      <li>Każdy odkrywa swoją kartę w tajemnicy i zakrywa ją przed przekazaniem. Jedna osoba jest impostorem i zamiast hasła dostaje podpowiedź.</li>
+      <li>Po kolei mówcie po jednym skojarzeniu. Nie zdradźcie hasła! Impostor próbuje wtopić się w grupę.</li>
+      <li>Wskażcie impostora. Czy uda mu się zgadnąć hasło?</li>
+    </ol>
+    <form method="dialog"><button class="primary">Rozumiem</button></form>
+  </dialog>
+</body>
+</html>

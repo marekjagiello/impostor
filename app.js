@@ -1,0 +1,144 @@
+(() => {
+  "use strict";
+  const $ = selector => document.querySelector(selector);
+  const players = $("#players");
+  const card = $("#card");
+  const next = $("#next");
+  const secret = $("#secret");
+  const colors = ["#ae90ff", "#61e1c5", "#ffcb62", "#ff8aa9", "#75bdff", "#ff9869"];
+  let round = [];
+  let index = 0;
+  let pool = WORDS;
+
+  function refresh() {
+    $("#count").textContent = players.childElementCount;
+    $("#error").textContent = "";
+    Array.from(players.children).forEach((row, i) => {
+      row.style.color = colors[i % colors.length];
+      row.querySelector("input").ariaLabel = `Imię gracza ${i + 1}`;
+      row.querySelector(".edit").ariaLabel = `Zmień imię gracza ${i + 1}`;
+      row.querySelector(".remove").ariaLabel = `Usuń gracza ${i + 1}`;
+    });
+  }
+
+  function names() {
+    return Array.from(players.querySelectorAll("input"), input => input.value.trim());
+  }
+
+  function addPlayer(edit) {
+    const row = $("#row").content.firstElementChild.cloneNode(true);
+    const input = row.querySelector("input");
+    const taken = names().map(name => name.toLowerCase());
+    let number = taken.length + 1;
+    while (taken.includes(`gracz ${number}`)) number++;
+    input.value = `Gracz ${number}`;
+    input.onfocus = () => input.select();
+    input.oninput = () => $("#error").textContent = "";
+    input.onkeydown = event => {
+      if (event.key === "Enter") {
+        const following = row.nextElementSibling?.querySelector("input");
+        if (following) following.focus();
+        else input.blur();
+      }
+    };
+    row.querySelector(".edit").onclick = () => input.focus();
+    row.querySelector(".remove").onclick = () => {
+      row.remove();
+      refresh();
+    };
+    players.append(row);
+    refresh();
+    if (edit) input.focus();
+  }
+
+  function show(id) {
+    for (const section of document.querySelectorAll(".panel")) section.hidden = section.id !== id;
+    window.scrollTo(0, 0);
+    $(`#${id} h2`).focus({preventScroll:true});
+  }
+
+  function hideSecret() {
+    secret.replaceChildren();
+    card.ariaExpanded = "false";
+    card.ariaLabel = "Odkryj kartę";
+  }
+
+  function reveal() {
+    const player = round[index];
+    if (!player) return;
+    const label = document.createElement(player.impostor ? "strong" : "span");
+    label.textContent = player.impostor ? "Jesteś impostorem!" : "Twoje hasło";
+    const text = document.createElement("b");
+    text.textContent = player.text;
+    secret.replaceChildren(label);
+    if (player.impostor) secret.append("Podpowiedź:");
+    secret.append(text);
+    card.ariaExpanded = "true";
+    card.ariaLabel = secret.innerText + ". Dotknij, aby zakryć.";
+    next.disabled = false;
+  }
+
+  function turn() {
+    hideSecret();
+    if (index === round.length) {
+      round = [];
+      show("end");
+      return;
+    }
+    $("#progress").textContent = `Gracz ${index + 1} z ${round.length}`;
+    $("#name").textContent = round[index].name;
+    next.disabled = true;
+    next.textContent = index + 1 === round.length ? "Zakończ rozdawanie" : "Następny gracz";
+    show("deal");
+  }
+
+  function start() {
+    const roster = names();
+    const error = Game.validate(roster);
+    $("#error").textContent = error;
+    if (error) return;
+    if (!pool.length) pool = WORDS;
+    round = Game.createRound(roster, pool);
+    const word = round.find(player => !player.impostor).text;
+    pool = pool.filter(pair => pair.word !== word);
+    index = 0;
+    turn();
+  }
+
+  let startY;
+  let swiped = false;
+  card.onpointerdown = event => {
+    startY = event.clientY;
+    swiped = false;
+    card.setPointerCapture(event.pointerId);
+  };
+  card.onpointerup = event => {
+    if (startY - event.clientY > 34) {
+      swiped = true;
+      reveal();
+    }
+  };
+  card.onclick = event => {
+    if (swiped && event.detail) return;
+    if (secret.hasChildNodes()) hideSecret();
+    else reveal();
+  };
+  next.onclick = () => {
+    index++;
+    turn();
+  };
+  document.onvisibilitychange = () => { if (document.hidden) hideSecret(); };
+  window.onpagehide = hideSecret;
+  $("#help").onclick = () => {
+    hideSecret();
+    $("dialog").showModal();
+  };
+  document.querySelectorAll(".reset").forEach(button => button.onclick = () => {
+    hideSecret();
+    round = [];
+    show("setup");
+  });
+  $("#start").onclick = $("#again").onclick = start;
+  $("#add").onclick = () => addPlayer(true);
+  for (let i = 0; i < 4; i++) addPlayer(false);
+})();
