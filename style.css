@@ -81,7 +81,7 @@ p,li{color:var(--muted);line-height:1.55}
 .cover,#secret{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .cover{
   position:absolute;inset:0;background:linear-gradient(140deg,#7660c1,#503a93);
-  transition:transform .32s;color:#e4ddff;
+  color:#e4ddff;
 }
 .cover b,#secret b{font-size:24px;font-weight:900;color:white}
 .cover .lock{width:52px;height:52px;margin-bottom:10px}

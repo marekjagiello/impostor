@@ -67,7 +67,7 @@
   function hideSecret() {
     secret.replaceChildren();
     card.ariaExpanded = "false";
-    card.ariaLabel = "Odkryj kartę";
+    card.ariaLabel = "Przytrzymaj, aby odkryć kartę";
   }
 
   function reveal() {
@@ -81,7 +81,7 @@
     if (player.impostor) secret.append("Podpowiedź:");
     secret.append(text);
     card.ariaExpanded = "true";
-    card.ariaLabel = secret.innerText + ". Dotknij, aby zakryć.";
+    card.ariaLabel = secret.innerText + ". Puść, aby zakryć.";
     next.disabled = false;
   }
 
@@ -115,24 +115,25 @@
     turn();
   }
 
-  let startY;
-  let swiped = false;
   card.onpointerdown = event => {
-    startY = event.clientY;
-    swiped = false;
+    if (event.button !== 0 || !event.isPrimary) return;
     card.setPointerCapture(event.pointerId);
+    reveal();
   };
-  card.onpointerup = event => {
-    if (startY - event.clientY > 34) {
-      swiped = true;
-      reveal();
-    }
+  card.onpointerup = hideSecret;
+  card.onpointercancel = hideSecret;
+  card.onlostpointercapture = hideSecret;
+  card.onkeydown = event => {
+    if (event.key !== " " && event.key !== "Enter") return;
+    event.preventDefault();
+    if (!event.repeat) reveal();
   };
-  card.onclick = event => {
-    if (swiped && event.detail) return;
-    if (secret.hasChildNodes()) hideSecret();
-    else reveal();
+  card.onkeyup = event => {
+    if (event.key !== " " && event.key !== "Enter") return;
+    event.preventDefault();
+    hideSecret();
   };
+  card.onblur = hideSecret;
   next.onclick = () => {
     index++;
     turn();
