@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 require("./game.js");
+require("./words.js");
 
 test("waliduje liczbę, treść, długość i unikalność imion", () => {
   assert.notEqual(Game.validate(["Ala", "Ola"]), "");
@@ -34,4 +35,22 @@ test("odrzuca nieprawidłowy skład i brak kompletnych par", () => {
   assert.throws(() => Game.createRound(["A", "B"], [{ word: "kot", hint: "zwierzę" }]));
   assert.throws(() => Game.createRound(["A", "B", "C"], []));
   assert.throws(() => Game.createRound(["A", "B", "C"], [{ word: "kot" }]));
+});
+
+test("każda kategoria zawiera 20 różnych haseł z podpowiedziami", () => {
+  assert.ok(CATEGORIES.length > 1);
+  assert.equal(new Set(CATEGORIES.map(category => category.id)).size, CATEGORIES.length);
+  for (const category of CATEGORIES) {
+    assert.ok(category.name);
+    assert.equal(category.words.length, 20, category.name);
+    assert.equal(new Set(category.words.map(pair => pair.word)).size, 20, category.name);
+    for (const pair of category.words) {
+      assert.ok(pair.word.trim());
+      assert.ok(pair.hint.trim());
+    }
+    const round = Game.createRound(["A", "B", "C"], category.words);
+    const word = round.find(player => !player.impostor).text;
+    const hint = round.find(player => player.impostor).text;
+    assert.ok(category.words.some(pair => pair.word === word && pair.hint === hint));
+  }
 });

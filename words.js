@@ -1,4 +1,4 @@
-globalThis.WORDS = [
+const WORDS = [
   { word: 'latarnia', hint: 'Pomaga wrócić z daleka' },
   { word: 'parasol', hint: 'Rozwija się w niepogodę' },
   { word: 'walizka', hint: 'Czeka na podróż' },
@@ -119,4 +119,41 @@ globalThis.WORDS = [
   { word: 'gumka', hint: 'Poprawia błędy bez skreśleń' },
   { word: 'koperta', hint: 'Ukrywa wiadomość w podróży' },
   { word: 'zamek', hint: 'Może chronić królestwo albo drzwi' },
+];
+
+globalThis.CATEGORIES = [
+  { id: 'przedmioty', name: 'Przedmioty', words: [...WORDS.slice(0, 10), ...WORDS.slice(110, 120)] },
+  { id: 'podroze', name: 'Podróże i transport', words: [...WORDS.slice(10, 20),
+    { word: 'samolot', hint: 'Startuje z pasa' },
+    { word: 'autobus', hint: 'Zabiera pasażerów z przystanków' },
+    { word: 'statek', hint: 'Może zabrać pasażerów przez morze' },
+    { word: 'metro', hint: 'Często podróżuje pod miastem' },
+    { word: 'prom', hint: 'Przewozi ludzi i samochody przez wodę' },
+    { word: 'taksówka', hint: 'Można ją zamówić pod wskazany adres' },
+    { word: 'motocykl', hint: 'Jego kierowca zakłada kask' },
+    { word: 'rakieta', hint: 'Potrafi opuścić ziemską atmosferę' },
+    { word: 'sanki', hint: 'Najlepiej jeżdżą z górki zimą' },
+    { word: 'przyczepa', hint: 'Ruszając w drogę, potrzebuje pomocy innego pojazdu' }
+  ] },
+  { id: 'zwierzeta', name: 'Zwierzęta', words: [...WORDS.slice(20, 30),
+    { word: 'słoń', hint: 'Ma wyjątkowo długi nos' },
+    { word: 'lis', hint: 'W bajkach słynie ze sprytu' },
+    { word: 'delfin', hint: 'Oddycha powietrzem, choć mieszka w wodzie' },
+    { word: 'panda', hint: 'Lubi bambusowe przekąski' },
+    { word: 'kangur', hint: 'Potrafi daleko skakać' },
+    { word: 'sowa', hint: 'Nocą wypatruje zdobyczy' },
+    { word: 'jeż', hint: 'W razie zagrożenia zwija się w kulkę' },
+    { word: 'kameleon', hint: 'Potrafi zmieniać barwy' },
+    { word: 'bóbr', hint: 'Buduje tamy na rzekach' },
+    { word: 'wielbłąd', hint: 'Dobrze radzi sobie na pustyni' }
+  ] },
+  { id: 'jedzenie', name: 'Jedzenie', words: WORDS.slice(30, 50) },
+  { id: 'natura', name: 'Natura i pogoda', words: WORDS.slice(50, 70) },
+  { id: 'kultura', name: 'Kultura i zabawa', words: [...WORDS.slice(70, 80), ...WORDS.slice(100, 106),
+    { word: 'karuzela', hint: 'Kręci się na placu zabaw lub w wesołym miasteczku' },
+    { word: 'akordeon', hint: 'Wydaje dźwięki przy rozciąganiu miecha' },
+    { word: 'komiks', hint: 'Opowiada historię w obrazkach' },
+    { word: 'kostka', hint: 'Rzut nią może zadecydować o ruchu w grze' }
+  ] },
+  { id: 'miejsca-zawody', name: 'Miejsca i zawody', words: WORDS.slice(80, 100) }
 ];

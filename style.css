@@ -59,6 +59,9 @@ input{min-width:0;flex:1;margin:0 6px 0 13px;font-size:18px;font-weight:800;heig
 #add,.primary{width:100%;border-radius:15px}
 #add{margin-top:12px;border:2px dashed #514e6e;color:#ccc8e2;height:53px;font-size:17px}
 #add:hover{background:#b397ff0e;border-color:#ac95f3}
+#setup label{display:block;margin:20px 0 8px;font-size:17px}
+#category{width:100%;min-height:53px;padding:0 14px;border:1px solid #ffffff24;border-radius:15px;background:#2c2b45;color:#faf8ff;font:800 17px Nunito,sans-serif;cursor:pointer}
+#category:focus-visible{outline:3px solid #af9bff;outline-offset:3px}
 #error:not(:empty){color:#ff9993;margin-top:12px}
 .primary{
   margin-top:26px;height:62px;background:var(--accent);box-shadow:0 5px #b93e50;

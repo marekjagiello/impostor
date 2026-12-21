@@ -47,6 +47,8 @@
         </div>
       </template>
       <button id="add"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Dodaj gracza</button>
+      <label for="category">Kategoria haseł</label>
+      <select id="category"></select>
       <div id="error" role="alert"></div>
       <button class="primary" id="start">Rozpocznij grę <svg class="icon"><use href="#arrow"/></svg></button>
     </section>
@@ -69,13 +71,13 @@
       <p>Odłóżcie telefon. Po kolei podawajcie po jednym skojarzeniu z hasłem.</p>
       <p>Wytypujcie impostora, a potem dajcie mu szansę odgadnąć hasło.</p>
       <button class="primary" id="again">Nowa runda <svg class="icon"><use href="#arrow"/></svg></button>
-      <button class="secondary reset">Zmień graczy</button>
+      <button class="secondary reset">Zmień graczy lub kategorię</button>
     </section>
   </main>
   <dialog aria-labelledby="rules">
     <h2 id="rules">Jak grać?</h2>
     <ol>
-      <li>Wpiszcie imiona co najmniej trzech osób. Przekazujcie urządzenie zgodnie z imieniem na ekranie.</li>
+      <li>Wpiszcie imiona co najmniej trzech osób i wybierzcie kategorię. Przekazujcie urządzenie zgodnie z imieniem na ekranie.</li>
       <li>Każdy odkrywa swoją kartę w tajemnicy i zakrywa ją przed przekazaniem. Jedna osoba jest impostorem i zamiast hasła dostaje podpowiedź.</li>
       <li>Po kolei mówcie po jednym skojarzeniu. Nie zdradźcie hasła! Impostor próbuje wtopić się w grupę.</li>
       <li>Wskażcie impostora. Czy uda mu się zgadnąć hasło?</li>

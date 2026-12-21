@@ -8,7 +8,14 @@
   const colors = ["#ae90ff", "#61e1c5", "#ffcb62", "#ff8aa9", "#75bdff", "#ff9869"];
   let round = [];
   let index = 0;
-  let pool = WORDS;
+  const pools = new Map();
+  const category = $("#category");
+  for (const item of CATEGORIES) {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.name;
+    category.append(option);
+  }
 
   function refresh() {
     $("#count").textContent = players.childElementCount;
@@ -97,10 +104,13 @@
     const error = Game.validate(roster);
     $("#error").textContent = error;
     if (error) return;
-    if (!pool.length) pool = WORDS;
+    const selected = CATEGORIES.find(item => item.id === category.value);
+    if (!selected) return;
+    let pool = pools.get(selected.id);
+    if (!pool || !pool.length) pool = selected.words;
     round = Game.createRound(roster, pool);
     const word = round.find(player => !player.impostor).text;
-    pool = pool.filter(pair => pair.word !== word);
+    pools.set(selected.id, pool.filter(pair => pair.word !== word));
     index = 0;
     turn();
   }
