@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111122">
   <title>Impostor — gra w skojarzenia</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=7">
   <script defer src="words.js?v=4"></script>
-  <script defer src="game.js?v=4"></script>
-  <script defer src="app.js?v=5"></script>
+  <script defer src="game.js?v=7"></script>
+  <script defer src="app.js?v=7"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -35,6 +35,11 @@
         <circle cx="32" cy="32" r="17" fill="#28203b" stroke="#ffe680" stroke-width="3"/>
         <path fill="#ffdf62" d="M35 17 20 34h10l-2 13 16-19H34Z"/>
       </g>
+    </symbol>
+    <symbol id="logo-rebel" viewBox="0 0 64 56">
+      <path fill="#66dbbd" stroke="#19152c" stroke-width="3" d="M5 8h54v32H37L24 51V40H5z"/>
+      <path fill="#19152c" d="M20 17h5v5h-5zm10 0h5v5h-5zm10 0h5v5h-5z"/>
+      <path fill="none" stroke="#19152c" stroke-width="3" stroke-linecap="round" d="M19 30q13-8 26 0"/>
     </symbol>
     <symbol id="avatar" viewBox="0 0 40 40">
       <path fill="currentColor" d="M3 32V19a17 17 0 0 1 34 0v13q0 8-7 4l-4-3-4 4q-2 2-4 0l-4-4-4 3q-7 4-7-4"/>
@@ -101,6 +106,8 @@
           <svg aria-hidden="true"><use href="#logo-mafia"/></svg>Mafia</label>
         <label class="five"><input type="radio" name="mode" value="five">
           <svg aria-hidden="true"><use href="#logo-five"/></svg>5 sekund</label>
+        <label class="rebel"><input type="radio" name="mode" value="rebel">
+          <svg aria-hidden="true"><use href="#logo-rebel"/></svg>Prawda czy fałsz</label>
       </fieldset>
       <h2>Gracze <span id="count"></span></h2>
       <div id="players"></div>
@@ -120,8 +127,32 @@
       </button>
       <p id="mafia-note" hidden>Minimum 5 graczy oraz osobna osoba prowadząca, która nie bierze udziału w grze.</p>
       <p id="five-note" hidden>Odpowiadajcie po kolei. Macie 5 sekund, aby wymienić trzy rzeczy.</p>
+      <p id="rebel-note" hidden>Minimum 4 osoby. Impostor sieje podejrzenia, a policjant uspokaja ekipę. To tylko zabawa — nie obrażajcie się naprawdę.</p>
       <div id="error" role="alert"></div>
       <button class="primary" id="start">Rozpocznij grę <svg class="icon"><use href="#arrow"/></svg></button>
+    </section>
+    <section class="panel center" id="rebel-talk" hidden>
+      <h2 tabindex="-1">Co się wydarzyło?</h2>
+      <div id="rebel-round"></div>
+      <p id="rebel-scenario"></p>
+      <p>Każdy po kolei mówi, kogo podejrzewa i dlaczego. Potem porozmawiajcie: co jest prawdą, a co zmyśloną poszlaką? Nie musicie się zgadzać!</p>
+      <p>Gdy wszyscy się wypowiedzą, zagłosujcie jednocześnie na osobę, którą podejrzewacie o bycie impostorem. Nie zdradzajcie swoich ról!</p>
+      <button class="primary" id="rebel-vote">Przejdź do wyniku głosowania</button>
+      <button class="secondary reset">Wróć do ustawień</button>
+    </section>
+    <section class="panel center" id="rebel-voting" hidden>
+      <h2 tabindex="-1">Kto ma najwięcej głosów?</h2>
+      <p>Wskażcie osobę z największą liczbą głosów. Przy remisie wybierzcie „Remis”.</p>
+      <div id="rebel-candidates"></div>
+      <button class="secondary" id="rebel-tie">Remis</button>
+      <button class="secondary reset">Wróć do ustawień</button>
+    </section>
+    <section class="panel center" id="rebel-result" hidden>
+      <h2 id="rebel-result-title" tabindex="-1"></h2>
+      <p id="rebel-result-text"></p>
+      <button class="primary" id="rebel-continue" hidden>Następna runda rozmowy</button>
+      <button class="primary" id="rebel-again">Nowa runda</button>
+      <button class="secondary reset">Zmień ustawienia</button>
     </section>
     <section class="panel center" id="five-game" hidden>
       <div id="five-progress"></div>
@@ -179,6 +210,14 @@
       <li>Wpiszcie imiona graczy. Każdy odpowiada na pytanie w swojej kolejce.</li>
       <li>Przeczytajcie pytanie i uruchomcie czas. Gracz ma 5 sekund, by wymienić trzy pasujące odpowiedzi.</li>
       <li>Wspólnie oceńcie odpowiedź, a potem przekażcie kolejkę następnej osobie. Gra trwa, dopóki macie ochotę!</li>
+    </ol>
+    <ol id="rebel-rules" hidden>
+      <li>Potrzeba co najmniej 4 osób. Każdy w tajemnicy sprawdza kartę. W grze jest jeden impostor, jeden policjant i reszta ekipy. Nie ujawniajcie swoich ról podczas gry.</li>
+      <li>Przeczytajcie wspólną, wymyśloną sytuację. Po kolei powiedzcie, kogo podejrzewacie i dlaczego, a potem swobodnie dyskutujcie. Możecie wymyślać poszlaki — to zabawa, bez prawdziwych oskarżeń i obrażania.</li>
+      <li>Impostor próbuje skierować podejrzenia na innych. Policjant uspokaja ekipę i pomaga szukać impostora, ale nie zdradza swojej roli. Policjant też może dostać głosy.</li>
+      <li>Po rozmowie gracze pozostający w grze jednocześnie głosują na podejrzanego. Wskażcie w aplikacji osobę z największą liczbą głosów. Przy remisie nikt nie odpada; porozmawiajcie ponownie.</li>
+      <li>Jeśli odpadnie członek ekipy, pozostali przechodzą do kolejnej sytuacji i głosowania. Osoby, które odpadły, nie biorą udziału w rozmowie ani głosowaniu.</li>
+      <li>Ekipa wygrywa, gdy wyrzuci impostora. Impostor wygrywa, gdy wyrzucono policjanta albo gdy poza impostorem zostanie tylko jeden gracz.</li>
     </ol>
     <form method="dialog"><button class="primary">Rozumiem</button></form>
   </dialog>

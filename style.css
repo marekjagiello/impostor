@@ -6,6 +6,7 @@
 .impostor,[data-mode="impostor"]{--accent:#ff756c;--shade:#b93e50}
 .mafia,[data-mode="mafia"]{--accent:#bf98ff;--shade:#7752bc}
 .five,[data-mode="five"]{--accent:#ffcf56;--shade:#c58031}
+.rebel,[data-mode="rebel"]{--accent:#68dbbd;--shade:#328d7b}
 body{
   margin:0;color:#faf8ff;font:700 16px Nunito,sans-serif;
   background:radial-gradient(ellipse at 29% 44%,#29204d 0,transparent 45%),
@@ -55,6 +56,10 @@ strong{color:#ff7871;font-weight:900}
 h2{font-size:30px;font-weight:900;letter-spacing:-.8px;gap:12px;margin:0 0 22px;outline:0}
 #count{background:#3a315b;color:#c6a9ff;font-size:17px;border-radius:12px;padding:3px 11px;letter-spacing:0}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-width:0;border:0;padding:0;margin:0 0 22px}
+[data-mode="rebel"] .hero h1{font-size:12cqw;letter-spacing:-.3cqw;line-height:1}
+#rebel-candidates{display:grid;gap:8px}
+#rebel-candidates button{width:100%;padding:14px;border-radius:12px;background:#36314f;overflow-wrap:anywhere}
+#rebel-candidates button:hover{background:#4b4568}
 .modes legend{color:var(--muted);font-size:14px;padding:0;margin-bottom:8px}
 .modes label{
   position:relative;display:grid;justify-items:center;gap:4px;padding:10px 0;
@@ -85,7 +90,7 @@ h2{font-size:30px;font-weight:900;letter-spacing:-.8px;gap:12px;margin:0 0 22px;
   .modes label{font-size:16px}
   .modes input{right:2px;top:2px}
 }
-#mafia-note,#five-note{font-size:14px;margin:16px 0 0}
+#mafia-note,#five-note,#rebel-note{font-size:14px;margin:16px 0 0}
 #five-timer{font:64px Lilita,sans-serif;color:#c6a9ff}
 #five-question{font-size:21px;color:#faf8ff;font-weight:900}
 #players{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}

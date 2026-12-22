@@ -61,5 +61,29 @@
     return names.map((name, index) => ({ name: name.trim(), role: roles[index] }));
   }
 
-  root.Game = { validate, createRound, createMafiaRound };
+  function createRebelRound(names) {
+    const error = validate(names);
+    if (error) throw new Error(error);
+    if (names.length < 4) throw new Error("Do gry Prawda czy fałsz dodaj co najmniej 4 osoby.");
+    const impostor = Math.floor(Math.random() * names.length);
+    let police = Math.floor(Math.random() * (names.length - 1));
+    if (police >= impostor) police++;
+    return names.map((name, index) => ({
+      name: name.trim(),
+      role: index === impostor ? "Impostor" : index === police ? "Policjant" : "Ekipa"
+    }));
+  }
+
+  function resolveRebelVote(players, suspect) {
+    if (suspect === null) return { players: players.slice(), outcome: "tie" };
+    const eliminated = players.find(player => player.name === suspect);
+    if (!eliminated) throw new Error("Wybierz osobę, która nadal gra.");
+    const remaining = players.filter(player => player !== eliminated);
+    const outcome = eliminated.role === "Impostor" ? "crew" :
+      eliminated.role === "Policjant" ? "police" :
+      remaining.length === 2 ? "last" : "continue";
+    return { players: remaining, outcome };
+  }
+
+  root.Game = { validate, createRound, createMafiaRound, createRebelRound, resolveRebelVote };
 })(globalThis);

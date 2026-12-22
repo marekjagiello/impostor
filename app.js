@@ -34,6 +34,21 @@
     "Wymień trzy rzeczy, które świecą.", "Wymień trzy gry lub zabawy.",
     "Wymień trzy rzeczy, które można założyć na głowę."
   ];
+  const scenarios = [
+    "Ze statku kosmicznego zniknęła ostatnia pizza. Kto mógł ją ukryć i dlaczego?",
+    "Ktoś zamienił mapę skarbu na przepis na naleśniki. Kto mógł to zrobić?",
+    "Na wspólnym pikniku zniknął wielki tort. Kto mógł go schować?",
+    "Ktoś przestawił budzik całej załogi na środek nocy. Kto jest podejrzany?",
+    "Z tajnej bazy zniknął pilot do telewizora. Kto mógł go zabrać?",
+    "Ktoś zostawił ślady błota na świeżo posprzątanym pokładzie. Kto to był?",
+    "Na imprezie nagle zmieniła się muzyka na odgłosy kaczek. Kto za tym stoi?",
+    "Wspólny plecak wypełnił się gumowymi kaczuszkami. Kto mógł to wymyślić?",
+    "Ktoś narysował wąsy na plakacie kapitana. Kto miał okazję?",
+    "Zniknęła mapa prowadząca do lunaparku. Kto mógł ją schować?"
+  ];
+  let scenarioPool = [];
+  let rebelPlayers = [];
+  let rebelRound = 0;
 
   function selectedMode() {
     return document.querySelector('input[name="mode"]:checked').value;
@@ -42,7 +57,8 @@
   const themes = {
     impostor: ["Impostor", "crew.svg", "Jedno hasło.", "Jeden impostor."],
     mafia: ["Mafia", "mafia.svg", "Miasto śpi.", "Mafia działa."],
-    five: ["5 sekund", "five.svg", "Trzy odpowiedzi.", "Pięć sekund!"]
+    five: ["5 sekund", "five.svg", "Trzy odpowiedzi.", "Pięć sekund!"],
+    rebel: ["Prawda czy fałsz", "prawda.svg", "Wspólna historia.", "Ukryte role."]
   };
 
   function updateMode() {
@@ -60,9 +76,11 @@
     category.hidden = mode !== "impostor";
     $("#mafia-note").hidden = !mafia;
     $("#five-note").hidden = mode !== "five";
+    $("#rebel-note").hidden = mode !== "rebel";
     $("#impostor-rules").hidden = mode !== "impostor";
     $("#mafia-rules").hidden = !mafia;
     $("#five-rules").hidden = mode !== "five";
+    $("#rebel-rules").hidden = mode !== "rebel";
     $("#error").textContent = "";
   }
   document.querySelectorAll('input[name="mode"]').forEach(input => input.onchange = updateMode);
@@ -151,12 +169,19 @@
     const player = round[index];
     if (!player) return;
     const label = document.createElement(player.impostor ? "strong" : "span");
-    label.textContent = activeMode === "mafia" ? "Twoja rola" : player.impostor ? "Jesteś impostorem!" : "Twoje hasło";
+    label.textContent = activeMode === "mafia" || activeMode === "rebel" ? "Twoja rola" : player.impostor ? "Jesteś impostorem!" : "Twoje hasło";
     const text = document.createElement("b");
-    text.textContent = activeMode === "mafia" ? player.role : player.text;
+    text.textContent = activeMode === "mafia" || activeMode === "rebel" ? player.role : player.text;
     secret.replaceChildren(label);
     if (player.impostor) secret.append("Możesz powiedzieć:");
     secret.append(text);
+    if (activeMode === "rebel") {
+      const instruction = document.createElement("span");
+      instruction.textContent = player.role === "Impostor" ? "Skieruj podejrzenia na innych. Nie zdradzaj swojej roli." :
+        player.role === "Policjant" ? "Uspokajaj ekipę i szukaj impostora. Nie zdradzaj swojej roli." :
+        "Znajdź impostora i uważaj na zmyślone poszlaki!";
+      secret.append(instruction);
+    }
     card.ariaExpanded = "true";
     card.ariaLabel = secret.innerText + ". Puść, aby zakryć.";
     next.disabled = false;
@@ -166,6 +191,10 @@
     hideSecret();
     if (index === round.length) {
       round = [];
+      if (activeMode === "rebel") {
+        rebelTalk();
+        return;
+      }
       const mafia = activeMode === "mafia";
       $("#end-title").textContent = mafia ? "Miasto zasypia!" : "Czas na skojarzenia!";
       $("#mafia-end").hidden = !mafia;
@@ -192,6 +221,14 @@
       fiveQuestions = [];
       fiveTurn();
       return;
+    } else if (activeMode === "rebel") {
+      if (roster.length < 4) {
+        $("#error").textContent = "Do gry Prawda czy fałsz dodaj co najmniej 4 osoby.";
+        return;
+      }
+      round = Game.createRebelRound(roster);
+      rebelPlayers = round.slice();
+      rebelRound = 0;
     } else if (activeMode === "mafia") {
       if (roster.length < 5) {
         $("#error").textContent = "Do mafii dodaj co najmniej 5 graczy.";
@@ -247,6 +284,48 @@
   };
   $("#five-next").onclick = () => { fiveIndex++; fiveTurn(); };
 
+  function rebelTalk() {
+    rebelRound++;
+    $("#rebel-round").textContent = `Runda ${rebelRound} · W grze: ${rebelPlayers.length}`;
+    if (!scenarioPool.length) scenarioPool = scenarios.slice();
+    $("#rebel-scenario").textContent = scenarioPool.splice(Math.floor(Math.random() * scenarioPool.length), 1)[0];
+    show("rebel-talk");
+  }
+  function rebelResult(suspect) {
+    if (!rebelPlayers.length) return;
+    const result = Game.resolveRebelVote(rebelPlayers, suspect);
+    rebelPlayers = result.players;
+    const finished = ["crew", "police", "last"].includes(result.outcome);
+    const titles = {tie: "Remis!", continue: "Gra trwa!", crew: "Ekipa wygrywa!", police: "Impostor wygrywa!", last: "Impostor wygrywa!"};
+    $("#rebel-result-title").textContent = titles[result.outcome];
+    $("#rebel-result-text").textContent = {
+      tie: "Nikt nie odpada. Porozmawiajcie jeszcze i zagłosujcie w kolejnej rundzie.",
+      continue: `${suspect} odpada, ale gra trwa. Ta osoba nie bierze udziału w kolejnych rozmowach ani głosowaniach.`,
+      crew: "Udało się wskazać impostora!",
+      police: "Wskazaliście policjanta, dlatego wygrywa impostor.",
+      last: "Poza impostorem została tylko jedna osoba. Impostor wygrywa!"
+    }[result.outcome];
+    $("#rebel-continue").hidden = finished;
+    $("#rebel-again").hidden = !finished;
+    if (finished) rebelPlayers = [];
+    $("#rebel-candidates").replaceChildren();
+    show("rebel-result");
+  }
+  $("#rebel-vote").onclick = () => {
+    const candidates = $("#rebel-candidates");
+    candidates.replaceChildren();
+    for (const player of rebelPlayers) {
+      const button = document.createElement("button");
+      button.textContent = player.name;
+      button.onclick = () => rebelResult(player.name);
+      candidates.append(button);
+    }
+    show("rebel-voting");
+  };
+  $("#rebel-tie").onclick = () => rebelResult(null);
+  $("#rebel-continue").onclick = rebelTalk;
+  $("#rebel-again").onclick = start;
+
   card.onpointerdown = event => {
     if (event.button !== 0 || !event.isPrimary) return;
     card.setPointerCapture(event.pointerId);
@@ -281,6 +360,8 @@
     stopTimer();
     fivePlayers = [];
     round = [];
+    rebelPlayers = [];
+    $("#rebel-candidates").replaceChildren();
     show("setup");
   });
   $("#start").onclick = $("#again").onclick = start;

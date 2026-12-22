@@ -54,6 +54,34 @@ test("rozdaje role mafii bez zmiany kolejności graczy", () => {
   assert.throws(() => Game.createMafiaRound(["A", "B", "C", "D", "A"]));
 });
 
+test("rozdaje tajnego impostora i policjanta różnym graczom", () => {
+  for (let i = 0; i < 100; i++) {
+    const round = Game.createRebelRound([" Ala ", "Ola", "Jan", "Ewa"]);
+    assert.deepEqual(round.map(player => player.name), ["Ala", "Ola", "Jan", "Ewa"]);
+    assert.equal(round.filter(player => player.role === "Impostor").length, 1);
+    assert.equal(round.filter(player => player.role === "Policjant").length, 1);
+    assert.equal(round.filter(player => player.role === "Ekipa").length, 2);
+  }
+  assert.throws(() => Game.createRebelRound(["A", "B"]));
+  assert.throws(() => Game.createRebelRound(["A", "B", "A"]));
+  assert.throws(() => Game.createRebelRound(["A", "B", "C"]));
+});
+
+test("głosowania trwają do wykrycia impostora, wyrzucenia policjanta lub ostatniego gracza", () => {
+  const players = [
+    {name: "A", role: "Impostor"}, {name: "B", role: "Policjant"},
+    {name: "C", role: "Ekipa"}, {name: "D", role: "Ekipa"}, {name: "E", role: "Ekipa"}
+  ];
+  assert.equal(Game.resolveRebelVote(players, "A").outcome, "crew");
+  assert.equal(Game.resolveRebelVote(players, "B").outcome, "police");
+  assert.equal(Game.resolveRebelVote(players, null).players.length, 5);
+  const first = Game.resolveRebelVote(players, "C");
+  assert.equal(first.outcome, "continue");
+  const second = Game.resolveRebelVote(first.players, "D");
+  assert.equal(second.outcome, "continue");
+  assert.equal(Game.resolveRebelVote(second.players, "E").outcome, "last");
+  assert.throws(() => Game.resolveRebelVote(first.players, "C"));
+});
 test("każda kategoria zawiera 20 różnych haseł z podpowiedziami", () => {
   assert.ok(CATEGORIES.length > 1);
   assert.equal(new Set(CATEGORIES.map(category => category.id)).size, CATEGORIES.length);
