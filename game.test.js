@@ -15,12 +15,12 @@ test("waliduje liczbę, treść, długość i unikalność imion", () => {
 
 test("tworzy jednego impostora i zachowuje kolejność graczy", () => {
   const names = [" Ala ", "Ola", "Jan", "Ewa"];
-  const words = [{ word: "kot", hint: "zwierzę" }, { word: "las", hint: "drzewa" }];
+  const words = [{ word: "kot", hints: ["zwierzę", "wąsy"] }, { word: "las", hints: ["drzewa", "cień"] }];
   for (let i = 0; i < 100; i++) {
     const round = Game.createRound(names, words);
     assert.deepEqual(round.map((player) => player.name), ["Ala", "Ola", "Jan", "Ewa"]);
     assert.equal(round.filter((player) => player.impostor).length, 1);
-    const pair = words.find((item) => item.hint === round.find((player) => player.impostor).text);
+    const pair = words.find((item) => item.hints.includes(round.find((player) => player.impostor).text));
     assert.ok(pair);
     for (const player of round.filter((item) => !item.impostor)) {
       assert.equal(player.text, pair.word);
@@ -32,7 +32,8 @@ test("tworzy jednego impostora i zachowuje kolejność graczy", () => {
 });
 
 test("odrzuca nieprawidłowy skład i brak kompletnych par", () => {
-  assert.throws(() => Game.createRound(["A", "B"], [{ word: "kot", hint: "zwierzę" }]));
+  assert.throws(() => Game.createRound(["A", "B"], [{ word: "kot", hints: ["zwierzę"] }]));
+  assert.throws(() => Game.createRound(["A", "B", "C"], [{ word: "kot", hints: [] }]));
   assert.throws(() => Game.createRound(["A", "B", "C"], []));
   assert.throws(() => Game.createRound(["A", "B", "C"], [{ word: "kot" }]));
 });
@@ -46,11 +47,15 @@ test("każda kategoria zawiera 20 różnych haseł z podpowiedziami", () => {
     assert.equal(new Set(category.words.map(pair => pair.word)).size, 20, category.name);
     for (const pair of category.words) {
       assert.ok(pair.word.trim());
-      assert.ok(pair.hint.trim());
+      assert.equal(new Set(pair.hints).size, 3);
+      for (const hint of pair.hints) {
+        assert.match(hint, /^\p{L}+$/u);
+        assert.notEqual(hint.toLowerCase(), pair.word);
+      }
     }
     const round = Game.createRound(["A", "B", "C"], category.words);
     const word = round.find(player => !player.impostor).text;
     const hint = round.find(player => player.impostor).text;
-    assert.ok(category.words.some(pair => pair.word === word && pair.hint === hint));
+    assert.ok(category.words.some(pair => pair.word === word && pair.hints.includes(hint)));
   }
 });

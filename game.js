@@ -29,16 +29,18 @@
     if (error) throw new Error(error);
     if (!Array.isArray(words) || !words.length ||
         words.some((pair) => !pair || typeof pair.word !== "string" ||
-          !pair.word.trim() || typeof pair.hint !== "string" || !pair.hint.trim())) {
+          !pair.word.trim() || !Array.isArray(pair.hints) || !pair.hints.length ||
+          pair.hints.some(hint => typeof hint !== "string" || !hint.trim()))) {
       throw new Error("Dodaj hasła i podpowiedzi.");
     }
 
     const pair = words[Math.floor(Math.random() * words.length)];
+    const hint = pair.hints[Math.floor(Math.random() * pair.hints.length)];
     const impostor = Math.floor(Math.random() * names.length);
     return names.map((name, index) => ({
       name: name.trim(),
       impostor: index === impostor,
-      text: index === impostor ? pair.hint : pair.word
+      text: index === impostor ? hint : pair.word
     }));
   }
 

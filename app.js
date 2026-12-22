@@ -99,7 +99,7 @@
     const text = document.createElement("b");
     text.textContent = player.text;
     secret.replaceChildren(label);
-    if (player.impostor) secret.append("Podpowiedź:");
+    if (player.impostor) secret.append("Możesz powiedzieć:");
     secret.append(text);
     card.ariaExpanded = "true";
     card.ariaLabel = secret.innerText + ". Puść, aby zakryć.";
