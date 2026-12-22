@@ -11,6 +11,62 @@
   const pools = new Map();
   const category = $("#category");
   const categories = $("#categories");
+  let activeMode = "impostor";
+  let fivePlayers = [];
+  let fiveIndex = 0;
+  let fiveInterval = null;
+  let fiveQuestions = [];
+  const questions = [
+    "Wymień trzy zwierzęta mieszkające w wodzie.",
+    "Wymień trzy owoce.", "Wymień trzy rzeczy, które zabierasz na wakacje.",
+    "Wymień trzy kolory.", "Wymień trzy sporty drużynowe.",
+    "Wymień trzy rzeczy znajdujące się w kuchni.", "Wymień trzy państwa w Europie.",
+    "Wymień trzy rodzaje pizzy.", "Wymień trzy zwierzęta domowe.",
+    "Wymień trzy rzeczy, które można znaleźć w lesie.", "Wymień trzy instrumenty muzyczne.",
+    "Wymień trzy zawody.", "Wymień trzy rzeczy, które są czerwone.",
+    "Wymień trzy warzywa.", "Wymień trzy rzeczy, które można robić zimą.",
+    "Wymień trzy środki transportu.", "Wymień trzy przedmioty w szkolnym plecaku.",
+    "Wymień trzy zwierzęta, które potrafią latać.", "Wymień trzy smaki lodów.",
+    "Wymień trzy rzeczy, które robisz rano.", "Wymień trzy polskie miasta.",
+    "Wymień trzy rzeczy, które można znaleźć na plaży.", "Wymień trzy rodzaje napojów.",
+    "Wymień trzy rzeczy, które mają koła.", "Wymień trzy części ciała.",
+    "Wymień trzy rzeczy, które można kupić w piekarni.", "Wymień trzy bajkowe postacie.",
+    "Wymień trzy rzeczy, które świecą.", "Wymień trzy gry lub zabawy.",
+    "Wymień trzy rzeczy, które można założyć na głowę."
+  ];
+
+  function selectedMode() {
+    return document.querySelector('input[name="mode"]:checked').value;
+  }
+
+  const themes = {
+    impostor: ["Impostor", "crew.svg", "Jedno hasło.", "Jeden impostor."],
+    mafia: ["Mafia", "mafia.svg", "Miasto śpi.", "Mafia działa."],
+    five: ["5 sekund", "five.svg", "Trzy odpowiedzi.", "Pięć sekund!"]
+  };
+
+  function updateMode() {
+    const mode = selectedMode();
+    const [name, image, intro, punchline] = themes[mode];
+    document.body.dataset.mode = mode;
+    document.title = name;
+    $(".brand use").setAttribute("href", `#logo-${mode}`);
+    $(".brand span").textContent = name;
+    $(".hero img").src = image;
+    $(".hero h1").textContent = name.toUpperCase();
+    $(".hero p").firstChild.textContent = intro + " ";
+    $(".hero strong").textContent = punchline;
+    const mafia = mode === "mafia";
+    category.hidden = mode !== "impostor";
+    $("#mafia-note").hidden = !mafia;
+    $("#five-note").hidden = mode !== "five";
+    $("#impostor-rules").hidden = mode !== "impostor";
+    $("#mafia-rules").hidden = !mafia;
+    $("#five-rules").hidden = mode !== "five";
+    $("#error").textContent = "";
+  }
+  document.querySelectorAll('input[name="mode"]').forEach(input => input.onchange = updateMode);
+  updateMode();
 
   function chooseCategory(item) {
     category.value = item.id;
@@ -95,9 +151,9 @@
     const player = round[index];
     if (!player) return;
     const label = document.createElement(player.impostor ? "strong" : "span");
-    label.textContent = player.impostor ? "Jesteś impostorem!" : "Twoje hasło";
+    label.textContent = activeMode === "mafia" ? "Twoja rola" : player.impostor ? "Jesteś impostorem!" : "Twoje hasło";
     const text = document.createElement("b");
-    text.textContent = player.text;
+    text.textContent = activeMode === "mafia" ? player.role : player.text;
     secret.replaceChildren(label);
     if (player.impostor) secret.append("Możesz powiedzieć:");
     secret.append(text);
@@ -110,6 +166,10 @@
     hideSecret();
     if (index === round.length) {
       round = [];
+      const mafia = activeMode === "mafia";
+      $("#end-title").textContent = mafia ? "Miasto zasypia!" : "Czas na skojarzenia!";
+      $("#mafia-end").hidden = !mafia;
+      $("#impostor-end").hidden = mafia;
       show("end");
       return;
     }
@@ -125,16 +185,67 @@
     const error = Game.validate(roster);
     $("#error").textContent = error;
     if (error) return;
-    const selected = CATEGORIES.find(item => item.id === category.value);
-    if (!selected) return;
-    let pool = pools.get(selected.id);
-    if (!pool || !pool.length) pool = selected.words;
-    round = Game.createRound(roster, pool);
-    const word = round.find(player => !player.impostor).text;
-    pools.set(selected.id, pool.filter(pair => pair.word !== word));
+    activeMode = selectedMode();
+    if (activeMode === "five") {
+      fivePlayers = roster;
+      fiveIndex = 0;
+      fiveQuestions = [];
+      fiveTurn();
+      return;
+    } else if (activeMode === "mafia") {
+      if (roster.length < 5) {
+        $("#error").textContent = "Do mafii dodaj co najmniej 5 graczy.";
+        return;
+      }
+      round = Game.createMafiaRound(roster);
+    } else {
+      const selected = CATEGORIES.find(item => item.id === category.value);
+      if (!selected) return;
+      let pool = pools.get(selected.id);
+      if (!pool || !pool.length) pool = selected.words;
+      round = Game.createRound(roster, pool);
+      const word = round.find(player => !player.impostor).text;
+      pools.set(selected.id, pool.filter(pair => pair.word !== word));
+    }
     index = 0;
     turn();
   }
+
+  function stopTimer() {
+    clearInterval(fiveInterval);
+    fiveInterval = null;
+  }
+
+  function fiveTurn() {
+    stopTimer();
+    if (!fiveQuestions.length) fiveQuestions = questions.slice();
+    const questionIndex = Math.floor(Math.random() * fiveQuestions.length);
+    $("#five-question").textContent = fiveQuestions.splice(questionIndex, 1)[0];
+    $("#five-progress").textContent = `Kolej gracza ${fiveIndex % fivePlayers.length + 1} z ${fivePlayers.length}`;
+    $("#five-name").textContent = fivePlayers[fiveIndex % fivePlayers.length];
+    $("#five-timer").textContent = "5";
+    $("#five-status").textContent = "Przygotuj się i uruchom czas.";
+    $("#five-start").hidden = false;
+    $("#five-next").hidden = true;
+    show("five-game");
+  }
+
+  $("#five-start").onclick = () => {
+    $("#five-start").hidden = true;
+    $("#five-status").textContent = "Czas start!";
+    const deadline = Date.now() + 5000;
+    fiveInterval = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      $("#five-timer").textContent = remaining;
+      if (!remaining) {
+        stopTimer();
+        $("#five-status").textContent = "Czas minął! Oceńcie odpowiedź.";
+        $("#five-next").hidden = false;
+        $("#five-next").focus();
+      }
+    }, 100);
+  };
+  $("#five-next").onclick = () => { fiveIndex++; fiveTurn(); };
 
   card.onpointerdown = event => {
     if (event.button !== 0 || !event.isPrimary) return;
@@ -167,6 +278,8 @@
   };
   document.querySelectorAll(".reset").forEach(button => button.onclick = () => {
     hideSecret();
+    stopTimer();
+    fivePlayers = [];
     round = [];
     show("setup");
   });

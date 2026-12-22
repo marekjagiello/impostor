@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 290">
+ <defs>
+  <linearGradient id="gold" x2=".3" y2="1">
+   <stop stop-color="#fff5a8"/><stop offset=".45" stop-color="#ffce46"/><stop offset="1" stop-color="#ff812d"/>
+  </linearGradient>
+  <linearGradient id="face" x2=".2" y2="1">
+   <stop stop-color="#554775"/><stop offset="1" stop-color="#221d40"/>
+  </linearGradient>
+  <path id="star" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/>
+  <path id="tick" d="M0-83v11" stroke="#ffdb6c" stroke-width="7"/>
+ </defs>
+ <g fill="#ffe889">
+  <use href="#star" x="58" y="178"/><use href="#star" x="413" y="36"/>
+  <use href="#star" x="477" y="236"/><circle cx="202" cy="28" r="5"/>
+ </g>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#ff845a" stroke-width="14" d="M106 154h104M79 194h95M135 235h67"/>
+  <path stroke="#ffdc61" stroke-width="9" d="M116 174h64M40 215h110m-134 0h5"/>
+  <g stroke="#110f25" stroke-width="8">
+   <path fill="url(#gold)" d="M121 35l60 80-50-14 15 35-87-65 59 12Zm335 55-62 111 45-25-3 39 76-109-56 34Z"/>
+   <g transform="translate(277 166) rotate(12)">
+    <path fill="#f88548" d="M-21-146h42v50h-42Zm82 59 24-29 33 29-29 27Z"/>
+    <rect x="-38" y="-157" width="76" height="34" rx="12" fill="url(#gold)"/>
+    <circle r="117" fill="#e96937" cy="6"/>
+    <circle r="115" fill="url(#gold)"/>
+    <circle r="94" fill="url(#face)"/>
+    <path fill="none" stroke="#fff9cd" stroke-width="6" d="M-99-31q9-36 49-60m13-53h0M-22-144H5"/>
+    <use href="#tick"/><use href="#tick" transform="rotate(30)"/>
+    <use href="#tick" transform="rotate(60)"/><use href="#tick" transform="rotate(90)"/>
+    <use href="#tick" transform="rotate(-30)"/><use href="#tick" transform="rotate(-60)"/>
+    <use href="#tick" transform="rotate(-90)"/>
+   </g>
+   <g fill="#fff8e7" transform="rotate(-6 277 166)">
+    <ellipse cx="253" cy="156" rx="24" ry="33"/><ellipse cx="305" cy="156" rx="24" ry="33"/>
+    <path fill="#ff7068" d="M248 203q30 10 62-2-5 29-32 29-24 0-30-27Z"/>
+    <path d="M260 156v10m52-10v10" stroke-width="16"/>
+   </g>
+  </g>
+ </g>
+ <path fill="#100f23" d="M65 269Q269 248 475 269L450 290H92Z"/>
+</svg>

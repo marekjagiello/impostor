@@ -38,6 +38,22 @@ test("odrzuca nieprawidłowy skład i brak kompletnych par", () => {
   assert.throws(() => Game.createRound(["A", "B", "C"], [{ word: "kot" }]));
 });
 
+test("rozdaje role mafii bez zmiany kolejności graczy", () => {
+  for (const count of [5, 6, 7, 10]) {
+    const names = Array.from({length: count}, (_, i) => `Gracz ${i + 1}`);
+    for (let i = 0; i < 50; i++) {
+      const round = Game.createMafiaRound(names);
+      assert.deepEqual(round.map(player => player.name), names);
+      assert.equal(round.filter(player => player.role === "Mafia").length, count >= 7 ? 2 : 1);
+      assert.equal(round.filter(player => player.role === "Lekarz").length, 1);
+      assert.equal(round.filter(player => player.role === "Detektyw").length, 1);
+      assert.equal(round.filter(player => player.role === "Mieszkaniec").length, count - (count >= 7 ? 4 : 3));
+    }
+  }
+  assert.throws(() => Game.createMafiaRound(["A", "B", "C", "D"]));
+  assert.throws(() => Game.createMafiaRound(["A", "B", "C", "D", "A"]));
+});
+
 test("każda kategoria zawiera 20 różnych haseł z podpowiedziami", () => {
   assert.ok(CATEGORIES.length > 1);
   assert.equal(new Set(CATEGORIES.map(category => category.id)).size, CATEGORIES.length);

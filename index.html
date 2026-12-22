@@ -5,13 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111122">
   <title>Impostor — gra w skojarzenia</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="words.js?v=4"></script>
   <script defer src="game.js?v=4"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo-impostor" viewBox="0 0 64 56">
+      <path fill="#d63455" d="M2 14Q6 8 32 15Q58 8 62 14L60 32Q55 53 32 39Q8 53 4 32Z"/>
+      <path fill="#ff655e" d="M2 14Q4 6 32 12Q60 6 62 14Q60 54 32 34Q4 54 2 14"/>
+      <path fill="#19152c" d="M10 20l17 5q-11 15-17-5m44 0-17 5q11 15 17-5"/>
+      <path stroke="#ffb394" stroke-width="3" stroke-linecap="round" fill="none" d="M8 15q3-3 13-1"/>
+    </symbol>
+    <symbol id="logo-mafia" viewBox="0 0 64 56">
+      <g transform="rotate(-9 32 28)">
+        <path fill="#9666ee" d="M10 32l7-24q1-5 7-3l8 3 10-3q5-1 6 4l6 23Z"/>
+        <path fill="#ffd47a" d="M13 21q19 4 38 0l2 8H11Z"/>
+        <ellipse cx="32" cy="31" rx="31" ry="5" fill="#c6a5ff"/>
+        <path stroke="#efdfff" stroke-width="3" stroke-linecap="round" fill="none" d="M20 15l2-6 5 2"/>
+      </g>
+      <path fill="#bd90ff" d="M32 43Q26 37 19 44Q14 49 9 44Q15 58 32 50Q49 58 55 44Q50 49 45 44Q38 37 32 43"/>
+    </symbol>
+    <symbol id="logo-five" viewBox="0 0 64 56">
+      <g transform="rotate(12 32 32)">
+        <path stroke="#ff9260" stroke-width="7" stroke-linecap="round" d="M32 5v8m15 6 5-6"/>
+        <rect x="23" width="18" height="7" rx="3" fill="#ffde73"/>
+        <circle cx="32" cy="32" r="23" fill="#ffb536"/>
+        <circle cx="32" cy="32" r="17" fill="#28203b" stroke="#ffe680" stroke-width="3"/>
+        <path fill="#ffdf62" d="M35 17 20 34h10l-2 13 16-19H34Z"/>
+      </g>
+    </symbol>
     <symbol id="avatar" viewBox="0 0 40 40">
       <path fill="currentColor" d="M3 32V19a17 17 0 0 1 34 0v13q0 8-7 4l-4-3-4 4q-2 2-4 0l-4-4-4 3q-7 4-7-4"/>
       <path fill="#fff" opacity=".32" d="M7 16Q8 9 15 7Q18 7 16 10Q11 12 10 17Q7 19 7 16"/>
@@ -57,10 +81,8 @@
   </svg>
   <header>
     <div class="brand">
-      <svg viewBox="0 0 56 40" width="46" aria-hidden="true">
-        <path fill="#ff655e" d="M1 12Q3 2 15 5L28 8 42 5Q56 2 55 17Q52 39 34 30L28 26 21 31Q0 41 1 12"/>
-        <path fill="#151426" d="M9 14l14 4q-9 12-14-4m38 0-14 4q9 12 14-4"/>
-      </svg>Impostor
+      <svg viewBox="0 0 64 56" width="46" aria-hidden="true"><use href="#logo-impostor"/></svg>
+      <span>Impostor</span>
     </div>
     <button id="help"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1.3-2 2.4m0 3.4v.1"/></svg>Jak grać?</button>
   </header>
@@ -71,6 +93,15 @@
       <p>Jedno hasło. <strong>Jeden impostor.</strong></p>
     </div>
     <section class="panel" id="setup">
+      <fieldset class="modes">
+        <legend>Wybierz grę</legend>
+        <label class="impostor"><input type="radio" name="mode" value="impostor" checked>
+          <svg aria-hidden="true"><use href="#logo-impostor"/></svg>Impostor</label>
+        <label class="mafia"><input type="radio" name="mode" value="mafia">
+          <svg aria-hidden="true"><use href="#logo-mafia"/></svg>Mafia</label>
+        <label class="five"><input type="radio" name="mode" value="five">
+          <svg aria-hidden="true"><use href="#logo-five"/></svg>5 sekund</label>
+      </fieldset>
       <h2>Gracze <span id="count"></span></h2>
       <div id="players"></div>
       <template id="row">
@@ -87,8 +118,20 @@
         <span><small>Kategoria haseł</small><b></b></span>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
+      <p id="mafia-note" hidden>Minimum 5 graczy oraz osobna osoba prowadząca, która nie bierze udziału w grze.</p>
+      <p id="five-note" hidden>Odpowiadajcie po kolei. Macie 5 sekund, aby wymienić trzy rzeczy.</p>
       <div id="error" role="alert"></div>
       <button class="primary" id="start">Rozpocznij grę <svg class="icon"><use href="#arrow"/></svg></button>
+    </section>
+    <section class="panel center" id="five-game" hidden>
+      <div id="five-progress"></div>
+      <h2 id="five-name" tabindex="-1"></h2>
+      <p id="five-question"></p>
+      <div id="five-timer" role="timer" aria-live="off">5</div>
+      <p id="five-status" role="status">Przygotuj się i uruchom czas.</p>
+      <button class="primary" id="five-start">Start — 5 sekund</button>
+      <button class="primary" id="five-next" hidden>Następny gracz</button>
+      <button class="secondary reset">Wróć do ustawień</button>
     </section>
     <section class="panel center" id="deal" hidden>
       <div id="progress"></div>
@@ -105,20 +148,37 @@
       <button class="secondary reset">Wróć do graczy</button>
     </section>
     <section class="panel center" id="end" hidden>
-      <h2 tabindex="-1">Czas na skojarzenia!</h2>
-      <p>Odłóżcie telefon. Po kolei podawajcie po jednym skojarzeniu z hasłem.</p>
-      <p>Wytypujcie impostora, a potem dajcie mu szansę odgadnąć hasło.</p>
+      <h2 id="end-title" tabindex="-1">Czas na skojarzenia!</h2>
+      <div id="impostor-end">
+        <p>Odłóżcie telefon. Po kolei podawajcie po jednym skojarzeniu z hasłem.</p>
+        <p>Wytypujcie impostora, a potem dajcie mu szansę odgadnąć hasło.</p>
+      </div>
+      <div id="mafia-end" hidden>
+        <p>Odłóżcie telefon. Prowadzący rozpoczyna noc i kieruje grą według zasad.</p>
+        <p>Miasto wygrywa, gdy wyeliminuje całą mafię. Mafia wygrywa, gdy jest jej co najmniej tyle, co pozostałych graczy.</p>
+      </div>
       <button class="primary" id="again">Nowa runda <svg class="icon"><use href="#arrow"/></svg></button>
-      <button class="secondary reset">Zmień graczy lub kategorię</button>
+      <button class="secondary reset">Zmień ustawienia</button>
     </section>
   </main>
   <dialog aria-labelledby="rules">
     <h2 id="rules">Jak grać?</h2>
-    <ol>
+    <ol id="impostor-rules">
       <li>Wpiszcie imiona co najmniej trzech osób i wybierzcie kategorię. Przekazujcie urządzenie zgodnie z imieniem na ekranie.</li>
       <li>Każdy przytrzymuje kartę, by odkryć ją w tajemnicy, i puszcza przed przekazaniem. Impostor zamiast hasła dostaje gotowe skojarzenie. Może je powiedzieć albo wymyślić własne.</li>
       <li>Po kolei mówcie po jednym skojarzeniu. Nie zdradźcie hasła! Impostor próbuje wtopić się w grupę.</li>
       <li>Wskażcie impostora. Czy uda mu się zgadnąć hasło?</li>
+    </ol>
+    <ol id="mafia-rules" hidden>
+      <li>Potrzeba co najmniej 5 graczy i osobnej osoby prowadzącej. Każdy gracz w tajemnicy odkrywa swoją rolę i zakrywa kartę przed przekazaniem telefonu.</li>
+      <li>W nocy wszyscy zamykają oczy. Prowadzący kolejno budzi mafię, lekarza i detektywa. Mafia po cichu wskazuje ofiarę, lekarz osobę do uratowania (może siebie), a detektyw osobę do sprawdzenia. Prowadzący pokazuje detektywowi gestem, czy to mafia. Potem każda rola znów zamyka oczy.</li>
+      <li>Rano prowadzący ogłasza, kto odpadł, albo że nikt nie odpadł, jeśli lekarz uratował ofiarę. Wyeliminowany ujawnia rolę i nie bierze dalej udziału. Gracze dyskutują i głosują na jedną osobę do wyeliminowania; przy remisie nikt nie odpada.</li>
+      <li>Powtarzajcie noce i dni. Prowadzący nadal wywołuje wyeliminowane role, by ich nie zdradzić. Miasto wygrywa po wyeliminowaniu mafii; mafia, gdy jej liczba jest równa lub większa od liczby pozostałych graczy.</li>
+    </ol>
+    <ol id="five-rules" hidden>
+      <li>Wpiszcie imiona graczy. Każdy odpowiada na pytanie w swojej kolejce.</li>
+      <li>Przeczytajcie pytanie i uruchomcie czas. Gracz ma 5 sekund, by wymienić trzy pasujące odpowiedzi.</li>
+      <li>Wspólnie oceńcie odpowiedź, a potem przekażcie kolejkę następnej osobie. Gra trwa, dopóki macie ochotę!</li>
     </ol>
     <form method="dialog"><button class="primary">Rozumiem</button></form>
   </dialog>

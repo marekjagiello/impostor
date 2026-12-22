@@ -44,5 +44,22 @@
     }));
   }
 
-  root.Game = { validate, createRound };
+  function createMafiaRound(names) {
+    const error = validate(names);
+    if (error) throw new Error(error);
+    if (names.length < 5) throw new Error("Do mafii dodaj co najmniej 5 graczy.");
+
+    const roles = [
+      ...Array(names.length >= 7 ? 2 : 1).fill("Mafia"),
+      "Lekarz", "Detektyw"
+    ];
+    while (roles.length < names.length) roles.push("Mieszkaniec");
+    for (let i = roles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [roles[i], roles[j]] = [roles[j], roles[i]];
+    }
+    return names.map((name, index) => ({ name: name.trim(), role: roles[index] }));
+  }
+
+  root.Game = { validate, createRound, createMafiaRound };
 })(globalThis);
