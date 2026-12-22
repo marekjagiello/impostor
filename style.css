@@ -156,6 +156,12 @@ p,li{color:var(--muted);line-height:1.55}
 #card[aria-expanded=true] .cover{transform:translateY(-100%)}
 #secret{padding:18px;overflow-wrap:anywhere}
 #secret strong{font-size:25px}
+[data-mode="rebel"] #card{height:auto;min-height:320px}
+[data-mode="rebel"] #secret{min-height:320px}
+[data-mode="rebel"] #secret .rebel-story,[data-mode="rebel"] #secret .rebel-hint{font-size:16px;line-height:1.35;font-weight:800}
+#card.rebel-impostor{background:#300b10;box-shadow:inset 0 0 32px #e5323f88,0 0 18px #ef394d80}
+#card.rebel-impostor #secret,#card.rebel-impostor #secret b{color:#ff7378;text-shadow:0 0 10px #ff394d88}
+#card.rebel-impostor #secret .rebel-hint{color:#ffe067;text-shadow:0 0 10px #ffce4d88}
 dialog{width:min(92%,460px);color:inherit}
 dialog::backdrop{background:#090815d9}
 ol{padding-left:22px}

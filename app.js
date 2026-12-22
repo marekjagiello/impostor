@@ -35,18 +35,52 @@
     "Wymień trzy rzeczy, które można założyć na głowę."
   ];
   const scenarios = [
-    "Ze statku kosmicznego zniknęła ostatnia pizza. Kto mógł ją ukryć i dlaczego?",
-    "Ktoś zamienił mapę skarbu na przepis na naleśniki. Kto mógł to zrobić?",
-    "Na wspólnym pikniku zniknął wielki tort. Kto mógł go schować?",
-    "Ktoś przestawił budzik całej załogi na środek nocy. Kto jest podejrzany?",
-    "Z tajnej bazy zniknął pilot do telewizora. Kto mógł go zabrać?",
-    "Ktoś zostawił ślady błota na świeżo posprzątanym pokładzie. Kto to był?",
-    "Na imprezie nagle zmieniła się muzyka na odgłosy kaczek. Kto za tym stoi?",
-    "Wspólny plecak wypełnił się gumowymi kaczuszkami. Kto mógł to wymyślić?",
-    "Ktoś narysował wąsy na plakacie kapitana. Kto miał okazję?",
-    "Zniknęła mapa prowadząca do lunaparku. Kto mógł ją schować?"
+    "Podczas wieczornego spaceru zaginął w parku pluszowy piesek. Następnego dnia znaleziono go na ławce w dziwnym kapeluszu. Kto go zabrał?",
+    "Na wspólnym pikniku zniknął wielki tort. Na stole został tylko talerz i kilka kolorowych okruszków. Kto go schował?",
+    "Ze statku kosmicznego zniknęła ostatnia pizza. W lodówce znaleziono pusty karton i karteczkę z uśmiechem. Kto ją zabrał?",
+    "Ktoś zamienił mapę skarbu na przepis na naleśniki. Prawdziwa mapa leżała potem pod poduszką. Kto ją ukrył?",
+    "W nocy ktoś przestawił wszystkie budziki w domu. Rano wszyscy obudzili się o zupełnie różnych porach. Kto to zrobił?",
+    "Z tajnej bazy zniknął pilot do telewizora. Odnaleziono go w pudełku po ciastkach. Kto go tam włożył?",
+    "Na świeżo posprzątanej podłodze pojawiły się błotniste ślady prowadzące do kanapy. Kto zostawił te ślady?",
+    "Podczas imprezy muzyka nagle zmieniła się na odgłosy kaczek. Telefon do sterowania muzyką leżał za zasłoną. Kto zmienił nagranie?",
+    "Wspólny plecak wypełnił się gumowymi kaczuszkami. Na dnie znaleziono paragon ze sklepu z zabawkami. Kto je tam schował?",
+    "Rano na plakacie kapitana pojawiły się wielkie wąsy. Obok leżał zakręcony flamaster. Kto je narysował?",
+    "Zniknęła mapa prowadząca do lunaparku. Wieczorem znaleziono ją pod doniczką. Kto ją ukrył?",
+    "W ogrodzie ktoś pozamieniał tabliczki przy roślinach. Teraz przy pomidorach jest napis „truskawki”. Kto to zrobił?",
+    "Przed seansem zniknęła miska popcornu. Później znaleziono ją za fotelem, przykrytą kocem. Kto ją schował?",
+    "Na wycieczce ktoś zamienił drogowskaz przy ścieżce. Wszyscy trafili nad staw zamiast na polanę. Kto go przestawił?",
+    "W bibliotece ulubiona książka zniknęła z półki. Znaleziono ją w koszyku na parasole. Kto ją tam odłożył?",
+    "Ktoś przywiązał kolorowe balony do roweru stojącego przed domem. Na kierownicy została wstążka. Kto to zrobił?",
+    "Podczas gry planszowej zniknęła kostka. Odnalazła się w kapciu pod stołem. Kto ją tam schował?",
+    "W kuchni ktoś zamienił cukiernicę na pudełko z solą. Na blacie leżała mała łyżeczka. Kto podmienił pojemniki?",
+    "Na plaży zniknął czerwony latawiec. Znaleziono go za wydmą, przywiązanego do koszyka. Kto go zabrał?",
+    "Ktoś schował klucz do domku w ogrodzie. Znaleziono go w pustej konewce. Kto go tam włożył?"
+  ];
+  const scenarioHints = [
+    "Podczas spaceru coś zniknęło w parku.",
+    "Na pikniku zniknął tort.",
+    "Na statku kosmicznym zniknęła pizza.",
+    "Ktoś ukrył mapę skarbu.",
+    "W nocy ktoś przestawił budziki.",
+    "W tajnej bazie zniknął pilot.",
+    "Ktoś zostawił błotniste ślady.",
+    "Na imprezie ktoś zmienił muzykę.",
+    "Ktoś schował zabawki w plecaku.",
+    "Ktoś narysował wąsy na plakacie.",
+    "Zniknęła mapa do lunaparku.",
+    "Ktoś pozamieniał tabliczki w ogrodzie.",
+    "Przed seansem zniknął popcorn.",
+    "Na wycieczce ktoś przestawił drogowskaz.",
+    "W bibliotece zniknęła książka.",
+    "Ktoś przywiązał balony do roweru.",
+    "Podczas gry zniknęła kostka.",
+    "W kuchni ktoś podmienił pojemniki.",
+    "Na plaży zniknął latawiec.",
+    "Ktoś schował klucz do domku."
   ];
   let scenarioPool = [];
+  let lastScenario = "";
+  let rebelScenario = "";
   let rebelPlayers = [];
   let rebelRound = 0;
 
@@ -161,6 +195,7 @@
 
   function hideSecret() {
     secret.replaceChildren();
+    card.classList.remove("rebel-impostor");
     card.ariaExpanded = "false";
     card.ariaLabel = "Przytrzymaj, aby odkryć kartę";
   }
@@ -176,11 +211,19 @@
     if (player.impostor) secret.append("Możesz powiedzieć:");
     secret.append(text);
     if (activeMode === "rebel") {
+      const impostor = player.role === "Impostor";
+      card.classList.toggle("rebel-impostor", impostor);
       const instruction = document.createElement("span");
-      instruction.textContent = player.role === "Impostor" ? "Skieruj podejrzenia na innych. Nie zdradzaj swojej roli." :
+      instruction.textContent = impostor ? "To ty to zrobiłeś! Zmień poszlaki i skieruj podejrzenia na innych. Nie zdradzaj swojej roli." :
         player.role === "Policjant" ? "Uspokajaj ekipę i szukaj impostora. Nie zdradzaj swojej roli." :
         "Znajdź impostora i uważaj na zmyślone poszlaki!";
       secret.append(instruction);
+      const storyLabel = document.createElement("span");
+      storyLabel.textContent = impostor ? "Twoja wskazówka:" : "Historia:";
+      const story = document.createElement("span");
+      story.className = impostor ? "rebel-hint" : "rebel-story";
+      story.textContent = impostor ? scenarioHints[scenarios.indexOf(rebelScenario)] : rebelScenario;
+      secret.append(storyLabel, story);
     }
     card.ariaExpanded = "true";
     card.ariaLabel = secret.innerText + ". Puść, aby zakryć.";
@@ -229,6 +272,9 @@
       round = Game.createRebelRound(roster);
       rebelPlayers = round.slice();
       rebelRound = 0;
+      if (!scenarioPool.length) scenarioPool = scenarios.filter(scenario => scenario !== lastScenario);
+      rebelScenario = scenarioPool.splice(Math.floor(Math.random() * scenarioPool.length), 1)[0];
+      lastScenario = rebelScenario;
     } else if (activeMode === "mafia") {
       if (roster.length < 5) {
         $("#error").textContent = "Do mafii dodaj co najmniej 5 graczy.";
@@ -287,8 +333,6 @@
   function rebelTalk() {
     rebelRound++;
     $("#rebel-round").textContent = `Runda ${rebelRound} · W grze: ${rebelPlayers.length}`;
-    if (!scenarioPool.length) scenarioPool = scenarios.slice();
-    $("#rebel-scenario").textContent = scenarioPool.splice(Math.floor(Math.random() * scenarioPool.length), 1)[0];
     show("rebel-talk");
   }
   function rebelResult(suspect) {
@@ -361,6 +405,7 @@
     fivePlayers = [];
     round = [];
     rebelPlayers = [];
+    rebelScenario = "";
     $("#rebel-candidates").replaceChildren();
     show("setup");
   });

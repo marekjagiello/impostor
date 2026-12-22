@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111122">
   <title>Impostor — gra w skojarzenia</title>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script defer src="words.js?v=4"></script>
   <script defer src="game.js?v=7"></script>
-  <script defer src="app.js?v=7"></script>
+  <script defer src="app.js?v=9"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -134,8 +134,8 @@
     <section class="panel center" id="rebel-talk" hidden>
       <h2 tabindex="-1">Co się wydarzyło?</h2>
       <div id="rebel-round"></div>
-      <p id="rebel-scenario"></p>
-      <p>Każdy po kolei mówi, kogo podejrzewa i dlaczego. Potem porozmawiajcie: co jest prawdą, a co zmyśloną poszlaką? Nie musicie się zgadzać!</p>
+      <p>Ekipa i policjant poznali historię na swoich kartach. Impostor dostał tylko krótką wskazówkę i próbuje zmylić pozostałych!</p>
+      <p>Każdy po kolei mówi, kogo podejrzewa i dlaczego. Możecie wymyślać poszlaki i próbować przekonać innych, ale nie pokazujcie swoich kart.</p>
       <p>Gdy wszyscy się wypowiedzą, zagłosujcie jednocześnie na osobę, którą podejrzewacie o bycie impostorem. Nie zdradzajcie swoich ról!</p>
       <button class="primary" id="rebel-vote">Przejdź do wyniku głosowania</button>
       <button class="secondary reset">Wróć do ustawień</button>
@@ -213,10 +213,10 @@
     </ol>
     <ol id="rebel-rules" hidden>
       <li>Potrzeba co najmniej 4 osób. Każdy w tajemnicy sprawdza kartę. W grze jest jeden impostor, jeden policjant i reszta ekipy. Nie ujawniajcie swoich ról podczas gry.</li>
-      <li>Przeczytajcie wspólną, wymyśloną sytuację. Po kolei powiedzcie, kogo podejrzewacie i dlaczego, a potem swobodnie dyskutujcie. Możecie wymyślać poszlaki — to zabawa, bez prawdziwych oskarżeń i obrażania.</li>
-      <li>Impostor próbuje skierować podejrzenia na innych. Policjant uspokaja ekipę i pomaga szukać impostora, ale nie zdradza swojej roli. Policjant też może dostać głosy.</li>
+      <li>Ekipa i policjant poznają historię na swoich tajnych kartach, a impostor dostaje tylko krótką wskazówkę. To impostor zrobił to, co wydarzyło się w historii! Po kolei powiedzcie, kogo podejrzewacie i dlaczego. Możecie wymyślać poszlaki — to zabawa, bez prawdziwych oskarżeń i obrażania.</li>
+      <li>Impostor wie, że to on jest sprawcą, i próbuje skierować podejrzenia na innych, na przykład na policjanta. Nie zdradza jednak swojej roli. Policjant pomaga szukać impostora i też nie zdradza swojej roli.</li>
       <li>Po rozmowie gracze pozostający w grze jednocześnie głosują na podejrzanego. Wskażcie w aplikacji osobę z największą liczbą głosów. Przy remisie nikt nie odpada; porozmawiajcie ponownie.</li>
-      <li>Jeśli odpadnie członek ekipy, pozostali przechodzą do kolejnej sytuacji i głosowania. Osoby, które odpadły, nie biorą udziału w rozmowie ani głosowaniu.</li>
+      <li>Jeśli odpadnie członek ekipy, pozostali dalej rozmawiają o tej samej historii i głosują ponownie. Osoby, które odpadły, nie biorą udziału w rozmowie ani głosowaniu. Nowa gra to nowa historia.</li>
       <li>Ekipa wygrywa, gdy wyrzuci impostora. Impostor wygrywa, gdy wyrzucono policjanta albo gdy poza impostorem zostanie tylko jeden gracz.</li>
     </ol>
     <form method="dialog"><button class="primary">Rozumiem</button></form>
